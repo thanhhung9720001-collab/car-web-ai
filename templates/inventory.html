@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý kho xe</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/inventory.css') }}"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body>
+    <main>
+      {% include "_management_nav.html" %}
+      <div class="inventory-heading">
+        <div><h1>Kho xe</h1>
+        </div>
+        <a class="edit-link" href="/inventory/new">+ Thêm xe</a>
+      </div>
+    
+
+      <form method="get" action="/inventory" class="filters">
+        <input
+          name="brand"
+          value="{{ brand }}"
+          placeholder="Tên xe hoặc hãng xe"
+          aria-label="Tên xe hoặc hãng xe"
+        />
+        <input
+          type="number"
+          name="year"
+          min="1"
+          value="{{ year }}"
+          placeholder="Năm sản xuất"
+          aria-label="Năm sản xuất"
+        />
+        <input
+          type="number"
+          name="seats"
+          min="1"
+          value="{{ seats }}"
+          placeholder="Số ghế"
+          aria-label="Số ghế"
+        />
+        <select name="fuel" aria-label="Nhiên liệu">
+          <option value="">Tất cả nhiên liệu</option>
+          {% for value, label in fuel_options.items() %} {% if fuel == value %}
+          <option value="{{ value }}" selected>{{ label }}</option>
+          {% else %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endif %} {% endfor %}
+        </select>
+        <input
+          type="number"
+          name="min_price"
+          min="0"
+          value="{{ min_price }}"
+          placeholder="Giá niêm yết từ (₫)"
+          aria-label="Giá niêm yết từ (₫)"
+        />
+        <input
+          type="number"
+          name="max_price"
+          min="0"
+          value="{{ max_price }}"
+          placeholder="Giá niêm yết đến (₫)"
+          aria-label="Giá niêm yết đến (₫)"
+        />
+        <select name="status" aria-label="Trạng thái kho">
+          <option value="">Tất cả trạng thái</option>
+          {% for value, label in statuses.items() %} {% if status == value %}
+          <option value="{{ value }}" selected>{{ label }}</option>
+          {% else %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endif %} {% endfor %}
+        </select>
+        <button type="submit">Tìm kiếm</button>
+        <button
+          class="secondary"
+          type="submit"
+          formaction="/inventory"
+          form="reset-filters"
+        >
+          Xóa lọc
+        </button>
+      </form>
+      <form id="reset-filters" method="get"></form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã xe</th>
+              <th>Tên xe</th>
+              <th>Năm</th>
+              <th>Số ghế</th>
+              <th>Nhiên liệu</th>
+              <th>Giá nhập (VND)</th>
+              <th>Giá niêm yết (VND)</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for car in cars %}
+            <tr>
+              <td>{{ car.id }}</td>
+              <td>{{ car.name }}</td>
+              <td>{{ car.year or "—" }}</td>
+              <td>{{ car.seats or "—" }}</td>
+              <td>
+                {{ fuel_options.get((car.fuel or "") | lower, car.fuel or "—")
+                }}
+              </td>
+              <td>
+                {{ format_vnd(car.purchase_price) }}
+              </td>
+              <td>
+                {{ format_vnd(car.asking_price) }}
+              </td>
+              <td>{{ statuses[car.stock_status] }}</td>
+              <td>
+                <div class="row-actions">
+                  <a class="edit-link" href="/inventory/{{ car.id }}/edit">Sửa</a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="9">Không tìm thấy xe.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form method="get" action="/inventory" class="pagination">
+        <input type="hidden" name="brand" value="{{ brand }}" />
+        <input type="hidden" name="min_price" value="{{ min_price }}" />
+        <input type="hidden" name="max_price" value="{{ max_price }}" />
+        <input type="hidden" name="status" value="{{ status }}" />
+        <input type="hidden" name="fuel" value="{{ fuel }}" />
+        <input type="hidden" name="year" value="{{ year }}" />
+        <input type="hidden" name="seats" value="{{ seats }}" />
+
+        {% if page > 1 %}
+        <button class="secondary" name="page" value="{{ page - 1 }}">
+          Trang trước
+        </button>
+        {% endif %}
+
+        <span>Trang {{ page }}</span>
+
+        {% if has_next %}
+        <button name="page" value="{{ page + 1 }}">Trang sau</button>
+        {% endif %}
+      </form>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thêm xe · Quản lý</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/car_edit.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="section-heading"><div><p class="eyebrow">KHO XE</p><h1>Thêm xe vào kho</h1><p>Thông tin giá được nhập bằng VND và lưu theo INR cùng dữ liệu gốc.</p></div></header>
+      {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+      <form class="record-form" method="post" action="/inventory/new">
+        <div class="record-grid">
+          <label>Tên xe <span>*</span><input name="name" required maxlength="200" value="{{ form_data.get('name', '') or '' }}" /></label>
+          <label>Năm sản xuất <span>*</span><input type="number" name="year" min="1" required value="{{ form_data.get('year', '') or '' }}" /></label>
+          <label>Số km đã đi <span>*</span><input type="number" name="km_driven" min="0" required value="{{ form_data.get('km_driven', '') or '' }}" /></label>
+          <label>Ngày nhập kho <span>*</span><input type="date" name="stocked_on" required value="{{ form_data.get('stocked_on', today) }}" /></label>
+          <label>Giá nhập (VND) <span>*</span><input type="number" name="purchase_price" min="0" step="1" required value="{{ form_data.get('purchase_price', '') or '' }}" /></label>
+          <label>Ngày niêm yết<input type="date" name="listed_on" value="{{ form_data.get('listed_on', '') or '' }}" /></label>
+          <label>Giá niêm yết (VND) <span>*</span><input type="number" name="asking_price" min="0" step="1" required value="{{ form_data.get('asking_price', '') or '' }}" /></label>
+          <label>Nhiên liệu<select name="fuel"><option value="">Chọn nhiên liệu</option><option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option><option>Electric</option><option>Hybrid</option></select></label>
+          <label>Hộp số<select name="transmission"><option value="">Chọn hộp số</option><option>Manual</option><option>Automatic</option></select></label>
+          <label>Loại người bán<input name="seller_type" value="{{ form_data.get('seller_type', '') or '' }}" placeholder="Individual / Dealer" /></label>
+          <label>Chủ sở hữu<input name="owner" value="{{ form_data.get('owner', '') or '' }}" placeholder="First Owner" /></label>
+          <label>Mức tiêu hao<input name="mileage" value="{{ form_data.get('mileage', '') or '' }}" placeholder="Ví dụ: 20 kmpl" /></label>
+          <label>Dung tích động cơ (CC)<input type="number" min="0" step="any" name="engine" value="{{ form_data.get('engine', '') or '' }}" /></label>
+          <label>Công suất tối đa (bhp)<input type="number" min="0" step="any" name="max_power" value="{{ form_data.get('max_power', '') or '' }}" /></label>
+          <label>Mô-men xoắn<input name="torque" value="{{ form_data.get('torque', '') or '' }}" /></label>
+          <label>Số ghế<input type="number" min="1" name="seats" value="{{ form_data.get('seats', '') or '' }}" /></label>
+        </div>
+        <div class="form-actions"><button type="submit">Thêm vào kho</button><a class="button-link subtle" href="/inventory">Hủy</a></div>
+      </form>
+    </main>
+  </body>
+</html>

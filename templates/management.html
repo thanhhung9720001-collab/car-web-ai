@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý cửa hàng</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="management-heading">
+        <p class="eyebrow">VẬN HÀNH CỬA HÀNG</p>
+        <h1>Quản lý</h1>
+      </header>
+
+      <section class="management-stats" aria-label="Tổng quan">
+        <article><span>Xe trong kho</span><strong>{{ stats.cars }}</strong></article>
+        <article><span>Khách hàng</span><strong>{{ stats.customers }}</strong></article>
+        <article><span>Giao dịch bán</span><strong>{{ stats.sales }}</strong></article>
+      </section>
+
+      <section class="management-grid" aria-label="Các phần quản lý">
+        <a class="management-card" href="/inventory">
+          <span class="card-icon" aria-hidden="true">01</span>
+          <div><h2>Kho xe</h2><p>Tra cứu xe, cập nhật thông tin và trạng thái kho.</p></div>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="management-card" href="/customers">
+          <span class="card-icon" aria-hidden="true">02</span>
+          <div><h2>Khách hàng</h2><p>Quản lý hồ sơ và xem lịch sử mua của từng khách.</p></div>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="management-card" href="/sales">
+          <span class="card-icon" aria-hidden="true">03</span>
+          <div><h2>Bán hàng</h2><p>Ghi giao dịch, liên kết xe với khách hàng và xem lãi gộp.</p></div>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
+    </main>
+  </body>
+</html>

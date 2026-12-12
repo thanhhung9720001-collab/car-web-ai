@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bán hàng · Quản lý</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="section-heading"><div><p class="eyebrow">QUẢN LÝ</p><h1>Bán hàng</h1><p><strong>{{ total }}</strong> giao dịch</p></div><a class="button-link" href="/sales/new">+ Ghi giao dịch</a></header>
+      <div class="table-card">
+        <table><thead><tr><th>Ngày bán</th><th>Xe</th><th>Khách hàng</th><th>Giá chốt (VND)</th><th>Giá vốn (VND)</th><th>Chi phí (VND)</th><th>Lãi gộp (VND)</th></tr></thead>
+          <tbody>{% for sale in sales %}<tr><td>{{ sale.sold_on }}</td><td>{{ sale.car.name }}</td><td><a class="table-primary" href="/customers/{{ sale.customer.id }}">{{ sale.customer.full_name }}</a></td><td>{{ format_vnd(sale.sale_price) }}</td><td>{{ format_vnd(sale.cost_price) }}</td><td>{{ format_vnd(sale.direct_cost) }}</td><td class="profit-value">{{ format_vnd(gross_profit(sale)) }}</td></tr>{% else %}<tr><td class="empty-state" colspan="7">Chưa có giao dịch bán.</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      <div class="pagination">{% if page > 1 %}<a class="button-link subtle" href="/sales?page={{ page - 1 }}">← Trước</a>{% endif %}<span>Trang {{ page }}</span>{% if has_next %}<a class="button-link subtle" href="/sales?page={{ page + 1 }}">Sau →</a>{% endif %}</div>
+    </main>
+  </body>
+</html>

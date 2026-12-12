@@ -1,0 +1,9 @@
+<nav class="management-nav" aria-label="Điều hướng quản lý">
+  <a class="management-brand" href="/management">Quản lý</a>
+  <div class="management-links">
+    <a href="/inventory" class="{% if request.url.path.startswith('/inventory') %}active{% endif %}">Kho xe</a>
+    <a href="/customers" class="{% if request.url.path.startswith('/customers') %}active{% endif %}">Khách hàng</a>
+    <a href="/sales" class="{% if request.url.path.startswith('/sales') %}active{% endif %}">Bán hàng</a>
+  </div>
+  <a class="management-home" href="/">Trang chủ</a>
+</nav>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghi giao dịch bán · Quản lý</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="section-heading"><div><p class="eyebrow">BÁN HÀNG</p><h1>Ghi giao dịch bán</h1><p>Giao dịch sẽ liên kết một khách với một xe và chuyển xe sang trạng thái đã bán.</p></div></header>
+      {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+      {% if not customers %}<div class="notice error-notice">Cần thêm khách hàng trước khi ghi giao dịch. <a href="/customers/new">Thêm khách hàng</a></div>{% endif %}
+      {% if not cars %}<div class="notice error-notice">Hiện không có xe đang có sẵn hoặc giữ chỗ để ghi nhận bán. <a href="/inventory">Mở kho xe</a></div>{% endif %}
+      <form class="record-form" method="post" action="/sales/new">
+        <div class="record-grid">
+          <label>Khách hàng <span>*</span><select name="customer_id" required><option value="">Chọn khách hàng</option>{% for customer in customers %}<option value="{{ customer.id }}" {% if form_data.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.full_name }} · {{ customer.phone }}</option>{% endfor %}</select></label>
+          <label>Xe <span>*</span><select name="car_id" required><option value="">Chọn xe chưa bán</option>{% for car in cars %}<option value="{{ car.id }}" {% if form_data.get('car_id') == car.id|string %}selected{% endif %}>{{ car.name }} · #{{ car.id }} · {{ format_vnd(car.asking_price) }} ₫</option>{% endfor %}</select></label>
+          <label>Ngày bán <span>*</span><input type="date" name="sold_on" required value="{{ form_data.get('sold_on', today) }}" /></label>
+          <label>Giá chốt (VND) <span>*</span><input type="number" name="sale_price" min="1" step="1" required value="{{ form_data.get('sale_price', '') }}" /></label>
+          <label>Giá vốn (VND) <span>*</span><input type="number" name="cost_price" min="0" step="1" required value="{{ form_data.get('cost_price', '') }}" /></label>
+          <label>Chi phí trực tiếp (VND)<input type="number" name="direct_cost" min="0" step="1" value="{{ form_data.get('direct_cost', '0') }}" /></label>
+        </div>
+        <p class="form-hint">Giá được nhập bằng VND và lưu theo INR để đồng bộ với dữ liệu hiện có.</p>
+        <div class="form-actions"><button type="submit" {% if not customers or not cars %}disabled{% endif %}>Lưu giao dịch</button><a class="button-link subtle" href="/sales">Hủy</a></div>
+      </form>
+    </main>
+  </body>
+</html>

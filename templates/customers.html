@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Khách hàng · Quản lý</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="section-heading">
+        <div><p class="eyebrow">QUẢN LÝ</p><h1>Khách hàng</h1><p><strong>{{ total }}</strong> hồ sơ khách hàng</p></div>
+        <a class="button-link" href="/customers/new">+ Thêm khách hàng</a>
+      </header>
+
+      {% if request.query_params.get('error') == 'has_sales' %}
+      <div class="notice error-notice" role="alert">Khách hàng đã có giao dịch nên không thể xóa hồ sơ này.</div>
+      {% endif %}
+
+      <form class="management-search" method="get" action="/customers">
+        <input type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên, số điện thoại hoặc email" aria-label="Tìm khách hàng" />
+        <button type="submit">Tìm kiếm</button>
+        {% if q %}<a class="button-link subtle" href="/customers">Xóa tìm kiếm</a>{% endif %}
+      </form>
+
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Email</th><th>Tỉnh / thành</th><th></th></tr></thead>
+          <tbody>
+            {% for customer in customers %}
+            <tr>
+              <td><a class="table-primary" href="/customers/{{ customer.id }}">{{ customer.full_name }}</a></td>
+              <td>{{ customer.phone }}</td><td>{{ customer.email or "—" }}</td><td>{{ customer.province or "—" }}</td>
+              <td><a class="table-action" href="/customers/{{ customer.id }}/edit">Sửa</a></td>
+            </tr>
+            {% else %}
+            <tr><td class="empty-state" colspan="5">Chưa có khách hàng phù hợp.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        {% if page > 1 %}<a class="button-link subtle" href="/customers?q={{ q | urlencode }}&page={{ page - 1 }}">← Trước</a>{% endif %}
+        <span>Trang {{ page }}</span>
+        {% if has_next %}<a class="button-link subtle" href="/customers?q={{ q | urlencode }}&page={{ page + 1 }}">Sau →</a>{% endif %}
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đặt lại mật khẩu</title>
+  </head>
+  <body>
+    <h1>Đặt lại mật khẩu</h1>
+    <form method="post" action="/reset-password">
+      <input
+        type="hidden"
+        name="token"
+        value="{{ request.query_params.get('token', '') }}"
+      />
+
+      <label for="new_password">Mật khẩu mới</label>
+      <input
+        id="new_password"
+        name="new_password"
+        type="password"
+        autocomplete="new-password"
+        required
+      />
+
+      <button type="submit">Đổi mật khẩu</button>
+    </form>
+  </body>
+</html>

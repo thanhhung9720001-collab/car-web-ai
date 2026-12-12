@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trang chủ</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/home.css') }}"
+    />
+  </head>
+  <body>
+    <main class="home">
+      <header class="home-header">
+        <h1>Chức năng chính</h1>
+
+        <form method="post" action="/logout">
+          <button type="submit">Đăng xuất</button>
+        </form>
+      </header>
+
+      <nav class="feature-grid" aria-label="Chức năng chính">
+        <a class="feature-card" href="/management">
+          <strong>Quản lý</strong>
+          <span>Kho xe, khách hàng và giao dịch bán.</span>
+        </a>
+
+        <a class="feature-card" href="/ai">
+          <strong>Định giá xe</strong>
+          <span>Ước tính giá của một chiếc xe cũ.</span>
+        </a>
+
+        <a class="feature-card" href="/dashboard">
+          <strong>Báo cáo doanh thu</strong>
+          <span>Dashboard</span>
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>

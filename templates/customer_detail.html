@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ customer.full_name }} · Khách hàng</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="section-heading">
+        <div><p class="eyebrow">HỒ SƠ KHÁCH HÀNG</p><h1>{{ customer.full_name }}</h1><p>{{ customer.phone }}{% if customer.email %} · {{ customer.email }}{% endif %}</p></div>
+        <div class="page-actions">
+          <a class="button-link subtle" href="/customers/{{ customer.id }}/edit">Sửa hồ sơ</a>
+          <form method="post" action="/customers/{{ customer.id }}/delete" onsubmit="return confirm('Xóa hồ sơ khách hàng này?');">
+            <button class="button-link danger" type="submit">Xóa khách</button>
+          </form>
+        </div>
+      </header>
+      {% if request.query_params.get('error') == 'has_sales' %}
+      <div class="notice error-notice" role="alert">Khách hàng đã có giao dịch nên không thể xóa hồ sơ này.</div>
+      {% endif %}
+      <section class="profile-grid">
+        <article><span>Tỉnh / thành</span><strong>{{ customer.province or "Chưa cập nhật" }}</strong></article>
+        <article><span>Nghề nghiệp</span><strong>{{ customer.occupation or "Chưa cập nhật" }}</strong></article>
+        <article><span>Khoảng thu nhập tháng</span><strong>{{ customer.monthly_income_range or "Chưa cập nhật" }}</strong></article>
+      </section>
+      <div class="section-heading compact"><div><h2>Lịch sử mua xe</h2><p>{{ sales | length }} giao dịch đã ghi nhận</p></div><a class="button-link subtle" href="/sales/new?customer_id={{ customer.id }}">+ Ghi giao dịch</a></div>
+      <div class="table-card">
+        <table><thead><tr><th>Ngày bán</th><th>Xe</th><th>Giá chốt (VND)</th><th>Lãi gộp (VND)</th></tr></thead>
+          <tbody>{% for sale in sales %}<tr><td>{{ sale.sold_on }}</td><td>{{ sale.car.name }}</td><td>{{ format_vnd(sale.sale_price) }}</td><td>{{ format_vnd(gross_profit(sale)) }}</td></tr>{% else %}<tr><td class="empty-state" colspan="4">Khách hàng chưa có giao dịch mua xe.</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>

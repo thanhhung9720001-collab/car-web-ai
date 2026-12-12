@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dự đoán giá xe</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/ai.css') }}" />
+  </head>
+  <body class="ai-page">
+    <main class="ai-shell">
+      <div class="page-top">
+        <a class="back-link" href="/">← Trang chủ</a>
+        <span class="eyebrow">CÔNG CỤ ĐỊNH GIÁ</span>
+      </div>
+
+      <header class="page-heading">
+        <h1>Định giá xe</h1>
+        <p>Nhập thông tin xe để nhận mức giá bán tham khảo từ mô hình AI.</p>
+        {% if model_metrics %}
+        <section class="quality-card" aria-labelledby="quality-title">
+          <div>
+            <p class="quality-label">Mức độ mô hình giải thích biến động giá</p>
+            <h2 id="quality-title">
+              {{ "{:.1%}".format(model_metrics.r2) }}
+            </h2>
+  
+          </div>
+        </section>
+        {% endif %}
+      </header>
+
+      {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if prediction_vnd is defined and prediction_vnd is not none %}
+      <section class="result-card" aria-live="polite">
+        <div>
+          <p class="result-label">Giá dự đoán tham khảo</p>
+          <h2>{{ "{:,.0f}".format(prediction_vnd) }} ₫</h2>
+          <p class="result-note">
+            Kết quả được quy đổi từ INR sang VND theo tỷ giá tham khảo đang dùng
+            trong bảng kho.
+          </p>
+        </div>
+        <span class="result-icon" aria-hidden="true">₫</span>
+      </section>
+      {% endif %}
+
+      <form class="prediction-form" method="post" action="/ai/predict">
+        <div class="form-heading">
+          <h2>Thông tin xe</h2>
+          <p>Các trường có dấu * là bắt buộc.</p>
+        </div>
+
+        <div class="field-grid">
+          <label>
+            Tên xe <span>*</span>
+            <input name="name" required maxlength="200" placeholder="Ví dụ: Maruti Swift Dzire" />
+          </label>
+
+          <label>
+            Năm sản xuất <span>*</span>
+            <input name="year" type="number" min="1900" max="2100" required placeholder="Ví dụ: 2018" />
+          </label>
+
+          <label>
+            Số km đã đi <span>*</span>
+            <input name="km_driven" type="number" min="0" required placeholder="Ví dụ: 45000" />
+          </label>
+
+          <label>
+            Nhiên liệu
+            <select name="fuel">
+              <option value="">Chọn nhiên liệu</option>
+              <option>Petrol</option>
+              <option>Diesel</option>
+              <option>CNG</option>
+              <option>LPG</option>
+              <option>Electric</option>
+            </select>
+          </label>
+
+          <label>
+            Hộp số
+            <select name="transmission">
+              <option value="">Chọn hộp số</option>
+              <option>Manual</option>
+              <option>Automatic</option>
+            </select>
+          </label>
+
+          <label>
+            Loại người bán
+            <select name="seller_type">
+              <option value="">Chọn loại người bán</option>
+              <option>Individual</option>
+              <option>Dealer</option>
+              <option>Trustmark Dealer</option>
+            </select>
+          </label>
+
+          <label>
+            Chủ sở hữu
+            <select name="owner">
+              <option value="">Chọn số lần sở hữu</option>
+              <option>First Owner</option>
+              <option>Second Owner</option>
+              <option>Third Owner</option>
+              <option>Fourth &amp; Above Owner</option>
+            </select>
+          </label>
+
+          <label>
+            Dung tích động cơ (CC)
+            <input name="engine" type="number" min="0" step="any" placeholder="Ví dụ: 1248" />
+          </label>
+
+          <label>
+            Công suất tối đa (bhp)
+            <input name="max_power" type="number" min="0" step="any" placeholder="Ví dụ: 74" />
+          </label>
+
+          <label>
+            Số ghế
+            <input name="seats" type="number" min="1" placeholder="Ví dụ: 5" />
+          </label>
+        </div>
+
+        <button class="submit-button" type="submit">Dự đoán giá xe</button>
+      </form>
+    </main>
+  </body>
+</html>

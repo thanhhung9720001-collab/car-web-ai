@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo cáo kinh doanh</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}" />
+  </head>
+  <body class="dashboard-page">
+  <main class="dashboard-shell">
+    {% include "_management_nav.html" %}
+
+    <header class="dashboard-heading">
+      <div>
+        <p class="eyebrow">TỔNG QUAN CỬA HÀNG</p>
+        <h1>Báo cáo kinh doanh</h1>
+        <p id="dashboardStatus" class="dashboard-status" role="status" aria-live="polite">Đang khởi động dashboard...</p>
+      </div>
+
+      <div class="report-filters" aria-label="Bộ lọc báo cáo">
+        <label>
+          Kiểu báo cáo
+          <select id="reportMode">
+            <option value="year">Theo năm</option>
+            <option value="month">Theo tháng</option>
+            <option value="custom">Khoảng tùy chỉnh</option>
+          </select>
+        </label>
+        <label id="reportYearControl">
+          Năm
+          <input id="reportYear" type="number" min="2000" step="1" />
+        </label>
+        <label id="reportMonthControl" hidden>
+          Tháng
+          <select id="reportMonth">
+            <option value="1">Tháng 1</option><option value="2">Tháng 2</option>
+            <option value="3">Tháng 3</option><option value="4">Tháng 4</option>
+            <option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+            <option value="7">Tháng 7</option><option value="8">Tháng 8</option>
+            <option value="9">Tháng 9</option><option value="10">Tháng 10</option>
+            <option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+          </select>
+        </label>
+        <div id="customDateControls" class="custom-date-controls" hidden>
+          <label>Từ ngày<input id="reportStartDate" type="date" /></label>
+          <label>Đến ngày<input id="reportEndDate" type="date" /></label>
+          <label>
+            Gom theo
+            <select id="customGranularity">
+              <option value="day">Ngày</option>
+              <option value="month">Tháng</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-kpis" aria-label="Số liệu tổng quan">
+      <article><span>Doanh thu</span><strong id="revenueKpi">—</strong></article>
+      <article><span>Lãi gộp</span><strong id="profitKpi">—</strong></article>
+      <article><span>Số xe đã bán</span><strong id="soldKpi">—</strong></article>
+      <article><span>Xe có sẵn / giữ chỗ</span><strong id="stockKpi">—</strong></article>
+    </section>
+
+    <section class="dashboard-chart-grid" aria-label="Biểu đồ kinh doanh">
+  <article class="dashboard-chart">
+    <h2 id="revenueChartTitle">Doanh thu và lãi gộp theo tháng</h2>
+    <div class="chart-canvas"><canvas id="revenueChart"></canvas></div>
+  </article>
+
+  <article class="dashboard-chart">
+    <h2 id="salesChartTitle">Số xe bán theo tháng</h2>
+    <div class="chart-canvas"><canvas id="salesChart"></canvas></div>
+  </article>
+
+  <article class="dashboard-chart">
+    <h2>Phân loại bản ghi xe trong CSDL</h2>
+    <div class="chart-canvas"><canvas id="stockStatusChart"></canvas></div>
+  </article>
+
+  <article class="dashboard-chart">
+    <h2>Thời gian xe nằm trong kho</h2>
+    <div class="chart-canvas"><canvas id="stockAgeChart"></canvas></div>
+  </article>
+</section>
+  </main>
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+    defer
+    onerror="document.getElementById('dashboardStatus').textContent='Không tải được thư viện biểu đồ. Kiểm tra kết nối internet.'"
+  ></script>
+  <script
+    src="{{ url_for('static', path='js/dashboard.js') }}?v=10"
+    defer
+    onerror="document.getElementById('dashboardStatus').textContent='Không tải được dashboard.js.'"
+  ></script>
+  <div class="assistant-widget">
+  <button id="assistantToggle" type="button" aria-controls="assistantPanel">
+    Trợ lý AI
+  </button>
+
+  <section id="assistantPanel" class="assistant-panel" hidden>
+    <header>
+      <strong>Trợ lý phân tích dữ liệu</strong>
+      <button id="assistantClose" type="button" aria-label="Đóng chat">×</button>
+    </header>
+
+    <div id="assistantMessages" aria-live="polite">
+      <p>Xin chào! Bạn muốn hỏi điều gì?</p>
+    </div>
+
+    <form id="assistantForm">
+      <textarea
+        id="assistantQuestion"
+        placeholder="Nhập câu hỏi..."
+        required
+      ></textarea>
+      <button type="submit">Gửi</button>
+    </form>
+  </section>
+</div>
+<script src="{{ url_for('static', path='js/dashboard_assistant.js') }}?v=5" defer></script>
+</body>
+</html>

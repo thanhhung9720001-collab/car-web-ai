@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% if customer %}Sửa{% else %}Thêm{% endif %} khách hàng · Quản lý</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="management-page">
+    <main class="management-shell">
+      {% include "_management_nav.html" %}
+      <header class="section-heading"><div><p class="eyebrow">KHÁCH HÀNG</p><h1>{% if customer %}Sửa hồ sơ{% else %}Thêm khách hàng{% endif %}</h1><p>Thông tin liên hệ và hồ sơ khách được lưu cùng lịch sử giao dịch.</p></div></header>
+      {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+      <form class="record-form" method="post" action="{% if customer %}/customers/{{ customer.id }}/edit{% else %}/customers/new{% endif %}">
+        <div class="record-grid">
+          <label>Họ và tên <span>*</span><input name="full_name" required maxlength="200" value="{{ form_data.get('full_name', customer.full_name if customer else '') }}" /></label>
+          <label>Số điện thoại <span>*</span><input name="phone" required maxlength="30" value="{{ form_data.get('phone', customer.phone if customer else '') }}" /></label>
+          <label>Email<input name="email" type="email" maxlength="254" value="{{ form_data.get('email', customer.email if customer else '') or '' }}" /></label>
+          <label>Tỉnh / thành<input name="province" maxlength="120" value="{{ form_data.get('province', customer.province if customer else '') or '' }}" /></label>
+          <label>Nghề nghiệp<input name="occupation" maxlength="120" value="{{ form_data.get('occupation', customer.occupation if customer else '') or '' }}" /></label>
+          <label>Khoảng thu nhập tháng<input name="monthly_income_range" maxlength="80" placeholder="Ví dụ: 15–25 triệu" value="{{ form_data.get('monthly_income_range', customer.monthly_income_range if customer else '') or '' }}" /></label>
+        </div>
+        <div class="form-actions"><button type="submit">Lưu hồ sơ</button><a class="button-link subtle" href="{% if customer %}/customers/{{ customer.id }}{% else %}/customers{% endif %}">Hủy</a></div>
+      </form>
+    </main>
+  </body>
+</html>

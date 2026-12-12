@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+}
+
+body.edit-page {
+  min-height: 100vh;
+  margin: 0;
+  padding: 48px 18px;
+  background: linear-gradient(145deg, #eef4ff 0%, #f8fafc 55%, #f1f5f9 100%);
+  color: #172033;
+  font-family: Arial, sans-serif;
+}
+
+.edit-card {
+  width: min(100%, 680px);
+  margin: 24px auto;
+  padding: 34px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgb(30 64 175 / 10%);
+}
+
+.edit-card h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.car-summary {
+  margin: 10px 0 28px;
+  color: #64748b;
+}
+
+.edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 18px;
+}
+
+.edit-form label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.edit-form input,
+.edit-form select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.edit-form input:focus,
+.edit-form select:focus {
+  border-color: #2563eb;
+  outline: 3px solid rgb(37 99 235 / 15%);
+}
+
+.sold-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.form-actions button,
+.form-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.form-actions button {
+  background: #2563eb;
+  color: #fff;
+}
+
+.form-actions button:hover {
+  background: #1d4ed8;
+}
+
+.form-actions a {
+  background: #eef2f7;
+  color: #334155;
+}
+
+.form-actions a:hover {
+  background: #e2e8f0;
+}
+
+.delete-car-form {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.delete-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background: #b91c1c;
+}
+
+@media (max-width: 560px) {
+  body.edit-page {
+    padding: 20px 12px;
+  }
+
+  .edit-card {
+    margin: 8px auto;
+    padding: 24px 18px;
+  }
+
+  .edit-form {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

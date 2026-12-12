@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sửa thông tin xe</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/car_edit.css') }}"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
+  </head>
+  <body class="edit-page">
+    <main class="edit-card">
+      {% include "_management_nav.html" %}
+      <h1>Sửa thông tin xe có mã id {{ car.id }}</h1>
+      <p class="car-summary">{{ car.name }} — {{ car.year }}</p>
+      {% if car.stock_status != "sold" %}
+      <p><a href="/sales/new?car_id={{ car.id }}">Ghi nhận bán xe này</a></p>
+      {% endif %}
+
+      <form
+        class="edit-form"
+        method="post"
+        action="/inventory/{{ car.id }}/edit"
+      >
+        <label>
+          Ngày nhập kho
+          <input
+            type="date"
+            name="stocked_on"
+            value="{{ car.stocked_on or '' }}"
+          />
+        </label>
+
+        <label>
+          Giá nhập (VND)
+          <input
+            type="number"
+            name="purchase_price"
+            min="0"
+            step="0.01"
+            value="{{ inr_to_vnd(car.purchase_price) if car.purchase_price is not none else '' }}"
+          />
+        </label>
+
+        <label>
+          Ngày niêm yết
+          <input
+            type="date"
+            name="listed_on"
+            value="{{ car.listed_on or '' }}"
+          />
+        </label>
+
+        <label>
+          Giá niêm yết (VND)
+          <input
+            type="number"
+            name="asking_price"
+            min="0"
+            step="0.01"
+            value="{{ inr_to_vnd(car.asking_price) if car.asking_price is not none else '' }}"
+          />
+        </label>
+
+        {% if car.stock_status != "sold" %}
+        <label>
+          Trạng thái kho
+          <select name="stock_status">
+            {% if car.stock_status == "available" %}
+            <option value="available" selected>Có sẵn</option>
+            <option value="reserved">Đã giữ chỗ</option>
+            {% else %}
+            <option value="available">Có sẵn</option>
+            <option value="reserved" selected>Đã giữ chỗ</option>
+            {% endif %}
+          </select>
+        </label>
+        {% else %}
+        <p class="sold-status">Trạng thái: Đã bán</p>
+        {% endif %}
+
+        <div class="form-actions">
+          <button type="submit">Lưu thay đổi</button>
+          <a href="/inventory">Hủy</a>
+        </div>
+      </form>
+      <form
+        class="delete-car-form"
+        method="post"
+        action="/inventory/{{ car.id }}/delete"
+        onsubmit="return confirm('Bạn có chắc muốn xóa xe mã {{ car.id }}?');"
+      >
+        <button class="delete-button" type="submit">Xóa xe này</button>
+      </form>
+    </main>
+  </body>
+</html>

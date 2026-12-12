@@ -1,0 +1,8 @@
+{
+  "r2": 0.9366992712020874,
+  "mae_inr": 68112.4765625,
+  "rmse_inr": 117827.0722032929,
+  "test_samples": 1386,
+  "dataset": "CarDekho - Car details v3.csv",
+  "test_fraction": 0.2
+}
