@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Báo cáo kinh doanh</title>
     <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=11" />
   </head>
   <body class="dashboard-page">
   <main class="dashboard-shell">
@@ -96,30 +96,45 @@
     onerror="document.getElementById('dashboardStatus').textContent='Không tải được dashboard.js.'"
   ></script>
   <div class="assistant-widget">
-  <button id="assistantToggle" type="button" aria-controls="assistantPanel">
-    Trợ lý AI
-  </button>
+    <button id="assistantToggle" type="button" aria-controls="assistantPanel">
+      Trợ lý AI
+    </button>
 
-  <section id="assistantPanel" class="assistant-panel" hidden>
-    <header>
-      <strong>Trợ lý phân tích dữ liệu</strong>
-      <button id="assistantClose" type="button" aria-label="Đóng chat">×</button>
-    </header>
+    <section id="assistantPanel" class="assistant-panel" hidden aria-label="Trợ lý AI">
+      <aside class="assistant-sidebar">
+        <div class="assistant-sidebar-top">
+          <strong>Cuộc trò chuyện</strong>
+          <button id="assistantNewChat" class="assistant-new-chat" type="button">
+            <span aria-hidden="true">＋</span> Trò chuyện mới
+          </button>
+        </div>
+        <nav id="assistantConversationList" class="assistant-conversation-list" aria-label="Lịch sử trò chuyện"></nav>
+      </aside>
 
-    <div id="assistantMessages" aria-live="polite">
-      <p>Xin chào! Bạn muốn hỏi điều gì?</p>
-    </div>
+      <div class="assistant-main">
+        <header class="assistant-chat-header">
+          <div>
+            <strong id="assistantCurrentTitle">Trợ lý phân tích dữ liệu</strong>
+            <span>Hỏi về dữ liệu cửa hàng</span>
+          </div>
+          <button id="assistantClose" type="button" aria-label="Đóng chat">×</button>
+        </header>
 
-    <form id="assistantForm">
-      <textarea
-        id="assistantQuestion"
-        placeholder="Nhập câu hỏi..."
-        required
-      ></textarea>
-      <button type="submit">Gửi</button>
-    </form>
-  </section>
-</div>
-<script src="{{ url_for('static', path='js/dashboard_assistant.js') }}?v=5" defer></script>
+        <div id="assistantMessages" class="assistant-messages" role="log" aria-live="polite"></div>
+
+        <form id="assistantForm" class="assistant-form">
+          <textarea
+            id="assistantQuestion"
+            placeholder="Hỏi về doanh thu, tồn kho, khách hàng..."
+            rows="1"
+            required
+          ></textarea>
+          <button type="submit">Gửi</button>
+          <p class="assistant-hint">Enter để gửi · Shift + Enter để xuống dòng</p>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="{{ url_for('static', path='js/dashboard_assistant.js') }}?v=6" defer></script>
 </body>
 </html>

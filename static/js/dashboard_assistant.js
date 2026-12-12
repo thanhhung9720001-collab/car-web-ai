@@ -5,101 +5,259 @@ const assistantForm = document.getElementById("assistantForm");
 const assistantQuestion = document.getElementById("assistantQuestion");
 const assistantMessages = document.getElementById("assistantMessages");
 const assistantSend = assistantForm.querySelector('button[type="submit"]');
+const assistantNewChat = document.getElementById("assistantNewChat");
+const assistantConversationList = document.getElementById("assistantConversationList");
+const assistantCurrentTitle = document.getElementById("assistantCurrentTitle");
+
+let activeConversationId = null;
+let conversations = [];
+let chatBusy = false;
+
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    cache: "no-store",
+    ...options,
+    headers: {
+      Accept: "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.detail || "Yêu cầu chưa thực hiện được.");
+  }
+  return result;
+}
+
+function scrollMessagesToBottom() {
+  assistantMessages.scrollTop = assistantMessages.scrollHeight;
+}
+
 function addMessage(text, role) {
-  const message = document.createElement("p");
-  message.className = `assistant-message assistant-message--${role}`;
+  const message = document.createElement("div");
+  const kind = role === "user" ? "user" : "assistant";
+  message.className = `assistant-message assistant-message--${kind}`;
   message.textContent = text;
   assistantMessages.appendChild(message);
-  assistantMessages.scrollTop = assistantMessages.scrollHeight;
+  scrollMessagesToBottom();
   return message;
 }
 
-async function loadAssistantHistory() {
-  try {
-    const response = await fetch("/dashboard/assistant/history", {
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    });
+function showEmptyState() {
+  assistantMessages.replaceChildren();
+  const state = document.createElement("div");
+  state.className = "assistant-empty-state";
+  const title = document.createElement("strong");
+  title.textContent = "Bạn muốn tìm hiểu điều gì?";
+  const description = document.createElement("p");
+  description.textContent = "Hỏi về doanh thu, tồn kho, giao dịch hoặc khách hàng.";
+  state.append(title, description);
+  assistantMessages.appendChild(state);
+}
 
-    if (!response.ok) {
-      throw new Error("Không tải được lịch sử trò chuyện.");
-    }
-
-    const history = await response.json();
-
-    if (history.messages.length > 0) {
-      assistantMessages.replaceChildren();
-
-      for (const item of history.messages) {
-        const role = item.role === "user" ? "user" : "bot";
-        addMessage(item.content, role);
-      }
-    }
-  } catch (error) {
-    addMessage(error.message, "bot");
+function renderMessages(messages) {
+  assistantMessages.replaceChildren();
+  if (!messages.length) {
+    showEmptyState();
+    return;
+  }
+  for (const item of messages) {
+    addMessage(item.content, item.role);
   }
 }
 
-const assistantHistoryReady = loadAssistantHistory();
+function renderConversationList() {
+  assistantConversationList.replaceChildren();
+  if (!conversations.length) {
+    const empty = document.createElement("p");
+    empty.className = "assistant-list-empty";
+    empty.textContent = "Chưa có cuộc trò chuyện";
+    assistantConversationList.appendChild(empty);
+    return;
+  }
+
+  for (const conversation of conversations) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "assistant-conversation-item";
+    button.textContent = conversation.title;
+    button.setAttribute(
+      "aria-current",
+      String(conversation.id === activeConversationId),
+    );
+    button.disabled = chatBusy;
+    button.addEventListener("click", () => selectConversation(conversation.id));
+    assistantConversationList.appendChild(button);
+  }
+}
+
+async function loadConversations(preferredId = activeConversationId) {
+  const result = await requestJson("/dashboard/assistant/conversations");
+  conversations = result.conversations || [];
+  const selected = conversations.find((item) => item.id === preferredId)
+    || conversations[0]
+    || null;
+  activeConversationId = selected ? selected.id : null;
+  assistantCurrentTitle.textContent = selected
+    ? selected.title
+    : "Trợ lý phân tích dữ liệu";
+  renderConversationList();
+
+  if (selected) {
+    await loadConversationHistory(selected.id);
+  } else {
+    showEmptyState();
+  }
+}
+
+async function loadConversationHistory(conversationId) {
+  assistantMessages.replaceChildren();
+  const loading = document.createElement("div");
+  loading.className = "assistant-empty-state assistant-loading";
+  loading.textContent = "Đang tải cuộc trò chuyện...";
+  assistantMessages.appendChild(loading);
+
+  try {
+    const query = new URLSearchParams({ conversation_id: String(conversationId) });
+    const result = await requestJson(`/dashboard/assistant/history?${query}`);
+    if (activeConversationId === conversationId) {
+      renderMessages(result.messages || []);
+    }
+  } catch (error) {
+    if (activeConversationId === conversationId) {
+      assistantMessages.replaceChildren();
+      addMessage(`Lỗi: ${error.message}`, "assistant");
+    }
+  }
+}
+
+async function createConversation() {
+  const conversation = await requestJson("/dashboard/assistant/conversations", {
+    method: "POST",
+  });
+  activeConversationId = conversation.id;
+  conversations = [
+    conversation,
+    ...conversations.filter((item) => item.id !== conversation.id),
+  ];
+  assistantCurrentTitle.textContent = conversation.title;
+  renderConversationList();
+  showEmptyState();
+  assistantQuestion.value = "";
+  assistantQuestion.style.height = "auto";
+  assistantQuestion.focus();
+  return conversation;
+}
+
+async function selectConversation(conversationId) {
+  if (chatBusy || conversationId === activeConversationId) return;
+  activeConversationId = conversationId;
+  const selected = conversations.find((item) => item.id === conversationId);
+  assistantCurrentTitle.textContent = selected?.title || "Cuộc trò chuyện";
+  renderConversationList();
+  await loadConversationHistory(conversationId);
+  assistantQuestion.focus();
+}
 
 function setAssistantOpen(isOpen) {
   assistantPanel.hidden = !isOpen;
   assistantToggle.hidden = isOpen;
-
-  if (isOpen) {
-    assistantQuestion.focus();
-  }
+  if (isOpen) assistantQuestion.focus();
 }
 
-assistantToggle.addEventListener("click", () => {
-  setAssistantOpen(true);
+assistantToggle.addEventListener("click", () => setAssistantOpen(true));
+assistantClose.addEventListener("click", () => setAssistantOpen(false));
+assistantNewChat.addEventListener("click", async () => {
+  if (chatBusy) return;
+  assistantNewChat.disabled = true;
+  try {
+    await createConversation();
+  } catch (error) {
+    addMessage(`Không tạo được chat mới: ${error.message}`, "assistant");
+  } finally {
+    assistantNewChat.disabled = false;
+  }
 });
 
-assistantClose.addEventListener("click", () => {
-  setAssistantOpen(false);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !assistantPanel.hidden) {
+    setAssistantOpen(false);
+  }
+  if (
+    event.key === "Enter"
+    && !event.shiftKey
+    && !event.isComposing
+    && document.activeElement === assistantQuestion
+  ) {
+    event.preventDefault();
+    assistantForm.requestSubmit();
+  }
+});
+
+assistantQuestion.addEventListener("input", () => {
+  assistantQuestion.style.height = "auto";
+  assistantQuestion.style.height = `${Math.min(assistantQuestion.scrollHeight, 144)}px`;
 });
 
 assistantForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  await assistantHistoryReady;
+  if (chatBusy) return;
 
   const question = assistantQuestion.value.trim();
   if (!question) return;
+
   const reportSelection = window.getDashboardReportSelection();
   if (reportSelection.error) {
-    addMessage(reportSelection.error, "bot");
+    addMessage(reportSelection.error, "assistant");
     return;
   }
 
-  addMessage(question, "user");
-  assistantQuestion.value = "";
+  chatBusy = true;
   assistantSend.disabled = true;
-
-  const waitingMessage = addMessage("Đang phân tích dữ liệu...", "bot");
+  assistantNewChat.disabled = true;
+  renderConversationList();
+  let waitingMessage = null;
 
   try {
-    const response = await fetch("/dashboard/assistant/chat", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({ question, ...reportSelection }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.detail || "Gửi câu hỏi thất bại.");
+    if (activeConversationId === null) {
+      await createConversation();
+      assistantQuestion.value = question;
     }
 
+    addMessage(question, "user");
+    assistantQuestion.value = "";
+    assistantQuestion.style.height = "auto";
+    waitingMessage = addMessage("Đang phân tích dữ liệu...", "assistant");
+
+    const result = await requestJson("/dashboard/assistant/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question,
+        conversation_id: activeConversationId,
+        ...reportSelection,
+      }),
+    });
+
     waitingMessage.textContent = result.answer;
+    await loadConversations(activeConversationId);
   } catch (error) {
-    waitingMessage.textContent = `Lỗi: ${error.message}`;
+    if (waitingMessage) {
+      waitingMessage.textContent = `Không nhận được câu trả lời: ${error.message}`;
+    } else {
+      addMessage(`Lỗi: ${error.message}`, "assistant");
+    }
   } finally {
+    chatBusy = false;
     assistantSend.disabled = false;
+    assistantNewChat.disabled = false;
+    renderConversationList();
     assistantQuestion.focus();
   }
+});
+
+loadConversations().catch((error) => {
+  showEmptyState();
+  addMessage(`Không tải được lịch sử chat: ${error.message}`, "assistant");
 });

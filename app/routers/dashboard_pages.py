@@ -299,33 +299,44 @@ def dashboard_assistant_chat(
     except (InvalidTokenError, KeyError, TypeError, ValueError):
         raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ.")
 
-    conversation = db.scalar(
-        select(AssistantConversation).where(
-            AssistantConversation.user_id == user_id
+    if payload.conversation_id is None:
+        conversation = db.scalar(
+            select(AssistantConversation)
+            .where(AssistantConversation.user_id == user_id)
+            .order_by(AssistantConversation.id.desc())
+            .limit(1)
         )
-    )
-    history_rows = []
+        if conversation is None:
+            conversation = AssistantConversation(user_id=user_id)
+            db.add(conversation)
+            db.flush()
+    else:
+        conversation = db.scalar(
+            select(AssistantConversation).where(
+                AssistantConversation.id == payload.conversation_id,
+                AssistantConversation.user_id == user_id,
+            )
+        )
+        if conversation is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Không tìm thấy cuộc trò chuyện.",
+            )
 
-    if conversation is not None:
-        history_rows = list(
-            db.scalars(
-                select(AssistantMessage)
-                .where(AssistantMessage.conversation_id == conversation.id)
-                .order_by(AssistantMessage.id.desc())
-                .limit(10)
-            ).all()
-        )
-        history_rows.reverse()
+    history_rows = list(
+        db.scalars(
+            select(AssistantMessage)
+            .where(AssistantMessage.conversation_id == conversation.id)
+            .order_by(AssistantMessage.id.desc())
+            .limit(10)
+        ).all()
+    )
+    history_rows.reverse()
 
     history_text = "\n".join(
         f"{'Người dùng' if item.role == 'user' else 'Trợ lý'}: {item.content}"
         for item in history_rows
     ) or "Chưa có tin nhắn trước."
-
-    if conversation is None:
-        conversation = AssistantConversation(user_id=user_id)
-        db.add(conversation)
-        db.flush()
 
     # Lưu câu hỏi người dùng
     db.add(
@@ -590,6 +601,7 @@ def dashboard_assistant_chat(
 @router.get("/dashboard/assistant/history")
 def dashboard_assistant_history(
     request: Request,
+    conversation_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
     token = request.cookies.get("access_token")
@@ -602,11 +614,26 @@ def dashboard_assistant_history(
         raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ.")
 
 
-    conversation = db.scalar(
-        select(AssistantConversation).where(
-            AssistantConversation.user_id == user_id
+    if conversation_id is None:
+        conversation = db.scalar(
+            select(AssistantConversation)
+            .where(AssistantConversation.user_id == user_id)
+            .order_by(AssistantConversation.id.desc())
+            .limit(1)
         )
-    )
+    else:
+        conversation = db.scalar(
+            select(AssistantConversation).where(
+                AssistantConversation.id == conversation_id,
+                AssistantConversation.user_id == user_id,
+            )
+        )
+
+        if conversation is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Không tìm thấy cuộc trò chuyện.",
+            )
 
     if conversation is None:
         return {"messages": []}
@@ -630,3 +657,80 @@ def dashboard_assistant_history(
             for message in rows
         ]
     }
+
+@router.get("/dashboard/assistant/conversations")
+def dashboard_assistant_conversations(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Bạn cần đăng nhập.")
+
+    try:
+        user_id = int(decode_token(token)["sub"])
+    except (InvalidTokenError, KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ.")
+
+    latest_messages = (
+        select(
+            AssistantMessage.conversation_id,
+            func.max(AssistantMessage.id).label("last_message_id"),
+        )
+        .group_by(AssistantMessage.conversation_id)
+        .subquery()
+    )
+    conversations = db.scalars(
+        select(AssistantConversation)
+        .outerjoin(
+            latest_messages,
+            latest_messages.c.conversation_id == AssistantConversation.id,
+        )
+        .where(AssistantConversation.user_id == user_id)
+        .order_by(
+            latest_messages.c.last_message_id.desc().nullslast(),
+            AssistantConversation.id.desc(),
+        )
+    ).all()
+
+    items = []
+    for conversation in conversations:
+        first_question = db.scalar(
+            select(AssistantMessage.content)
+            .where(
+                AssistantMessage.conversation_id == conversation.id,
+                AssistantMessage.role == "user",
+            )
+            .order_by(AssistantMessage.id.asc())
+            .limit(1)
+        )
+
+        raw_title = (first_question or "").strip()
+        title = raw_title.splitlines()[0] if raw_title else "Cuộc trò chuyện mới"
+        if len(title) > 45:
+            title = title[:45] + "…"
+
+        items.append({"id": conversation.id, "title": title})
+
+    return {"conversations": items}
+
+@router.post("/dashboard/assistant/conversations", status_code=201)
+def create_assistant_conversation(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Bạn cần đăng nhập.")
+
+    try:
+        user_id = int(decode_token(token)["sub"])
+    except (InvalidTokenError, KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ.")
+
+    conversation = AssistantConversation(user_id=user_id)
+    db.add(conversation)
+    db.commit()
+    db.refresh(conversation)
+
+    return {"id": conversation.id, "title": "Cuộc trò chuyện mới"}

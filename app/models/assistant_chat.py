@@ -21,7 +21,6 @@ class AssistantConversation(Base):
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
-        unique=True,
         index=True,
     )
     created_at = Column(
