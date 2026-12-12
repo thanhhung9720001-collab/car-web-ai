@@ -16,3 +16,4 @@ pydantic
 pathlib
 pwdlib[argon2]
 PyJWT
+google-genai
