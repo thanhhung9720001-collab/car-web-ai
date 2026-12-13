@@ -1,3 +1,4 @@
+import logging
 import re
 from pathlib import Path
 from datetime import date, timedelta
@@ -586,7 +587,16 @@ def dashboard_assistant_chat(
         {payload.question}
         """
 
-    answer = ask_gemini(prompt)
+    try:
+        answer = ask_gemini(prompt)
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        logging.exception("Gemini assistant request failed")
+        raise HTTPException(
+            status_code=502,
+            detail="Không kết nối được Gemini. Kiểm tra GEMINI_API_KEY, quyền truy cập API và log của service.",
+        ) from exc
 
     db.add(
         AssistantMessage(

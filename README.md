@@ -19,7 +19,7 @@ Mặc định ứng dụng tạo cơ sở dữ liệu SQLite `car_predict.db`. T
 
 1. Đưa mã nguồn lên GitHub, bảo đảm không commit `.env` hoặc thông tin xác thực.
 2. Trong Render chọn **New → Blueprint**, kết nối repository và áp dụng `render.yaml`. Blueprint tạo web service Docker và PostgreSQL.
-3. Điền `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` và `SMTP_FROM` trong Environment của web service. Điền `GEMINI_API_KEY` và `GEMINI_MODEL` nếu cần trợ lý AI.
+3. Điền `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` và `SMTP_FROM` trong Environment của web service. Để bật trợ lý AI, thêm `GEMINI_API_KEY` lấy từ Google AI Studio. `GEMINI_MODEL` đã được đặt mặc định là `gemini-3.8-flash`; chỉ đổi khi bạn muốn chọn model khác được Gemini API hỗ trợ.
 4. Sau khi service có URL HTTPS, đặt `APP_BASE_URL` bằng URL đó (ví dụ `https://ten-ung-dung.onrender.com`) để liên kết đặt lại mật khẩu luôn trỏ tới website đã deploy.
 5. Mở `/health`, đăng ký tài khoản, rồi kiểm tra các trang `/inventory`, `/dashboard`, `/ai` và quy trình quên mật khẩu.
 
