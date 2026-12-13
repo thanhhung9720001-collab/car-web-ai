@@ -3,18 +3,50 @@
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bán hàng · Quản lý</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/base.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', path='css/management.css') }}" />
   </head>
   <body class="management-page">
     <main class="management-shell">
       {% include "_management_nav.html" %}
       <header class="section-heading"><div><p class="eyebrow">QUẢN LÝ</p><h1>Bán hàng</h1><p><strong>{{ total }}</strong> giao dịch</p></div><a class="button-link" href="/sales/new">+ Ghi giao dịch</a></header>
+
+      {% if error %}<div class="notice error-notice" role="alert">{{ error }}</div>{% endif %}
+
+      <form class="sales-filters" method="get" action="/sales">
+        <label class="sales-filter-search">
+          Tìm kiếm
+          <input type="search" name="q" value="{{ q }}" placeholder="Tên xe, tên khách hoặc số điện thoại" aria-label="Tìm giao dịch bán" />
+        </label>
+        <label>
+          Từ ngày
+          <input type="date" name="from_date" value="{{ from_date }}" aria-label="Từ ngày" />
+        </label>
+        <label>
+          Đến ngày
+          <input type="date" name="to_date" value="{{ to_date }}" aria-label="Đến ngày" />
+        </label>
+        <label>
+          Giá chốt từ (₫)
+          <input type="number" name="min_price" min="0" step="1" value="{{ min_price }}" placeholder="0" aria-label="Giá chốt từ (₫)" />
+        </label>
+        <label>
+          Giá chốt đến (₫)
+          <input type="number" name="max_price" min="0" step="1" value="{{ max_price }}" placeholder="Không giới hạn" aria-label="Giá chốt đến (₫)" />
+        </label>
+        <div class="sales-filter-actions">
+          <button type="submit">Lọc</button>
+          {% if has_filters %}<a class="button-link subtle" href="/sales">Xóa lọc</a>{% endif %}
+        </div>
+      </form>
+
       <div class="table-card">
         <table><thead><tr><th>Ngày bán</th><th>Xe</th><th>Khách hàng</th><th>Giá chốt (VND)</th><th>Giá vốn (VND)</th><th>Chi phí (VND)</th><th>Lãi gộp (VND)</th></tr></thead>
-          <tbody>{% for sale in sales %}<tr><td>{{ sale.sold_on }}</td><td>{{ sale.car.name }}</td><td><a class="table-primary" href="/customers/{{ sale.customer.id }}">{{ sale.customer.full_name }}</a></td><td>{{ format_vnd(sale.sale_price) }}</td><td>{{ format_vnd(sale.cost_price) }}</td><td>{{ format_vnd(sale.direct_cost) }}</td><td class="profit-value">{{ format_vnd(gross_profit(sale)) }}</td></tr>{% else %}<tr><td class="empty-state" colspan="7">Chưa có giao dịch bán.</td></tr>{% endfor %}</tbody>
+          <tbody>{% for sale in sales %}<tr><td>{{ sale.sold_on }}</td><td>{{ sale.car.name }}</td><td><a class="table-primary" href="/customers/{{ sale.customer.id }}">{{ sale.customer.full_name }}</a></td><td>{{ format_vnd(sale.sale_price) }}</td><td>{{ format_vnd(sale.cost_price) }}</td><td>{{ format_vnd(sale.direct_cost) }}</td><td class="profit-value">{{ format_vnd(gross_profit(sale)) }}</td></tr>{% else %}<tr><td class="empty-state" colspan="7">{% if has_filters %}Không tìm thấy giao dịch phù hợp.{% else %}Chưa có giao dịch bán.{% endif %}</td></tr>{% endfor %}</tbody>
         </table>
       </div>
-      <div class="pagination">{% if page > 1 %}<a class="button-link subtle" href="/sales?page={{ page - 1 }}">← Trước</a>{% endif %}<span>Trang {{ page }}</span>{% if has_next %}<a class="button-link subtle" href="/sales?page={{ page + 1 }}">Sau →</a>{% endif %}</div>
+      {% set filter_qs = "q=" ~ (q | urlencode) ~ "&from_date=" ~ (from_date | urlencode) ~ "&to_date=" ~ (to_date | urlencode) ~ "&min_price=" ~ (min_price | urlencode) ~ "&max_price=" ~ (max_price | urlencode) %}
+      <div class="pagination">{% if page > 1 %}<a class="button-link subtle" href="/sales?{{ filter_qs }}&page={{ page - 1 }}">← Trước</a>{% endif %}<span>Trang {{ page }}</span>{% if has_next %}<a class="button-link subtle" href="/sales?{{ filter_qs }}&page={{ page + 1 }}">Sau →</a>{% endif %}</div>
     </main>
   </body>
 </html>

@@ -14,6 +14,10 @@ let salesChart = null;
 let stockStatusChart = null;
 let stockAgeChart = null;
 
+if (typeof Chart !== "undefined") {
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+}
+
 function formatDateInput(value) {
   const year = value.getFullYear();
   const month = String(value.getMonth() + 1).padStart(2, "0");

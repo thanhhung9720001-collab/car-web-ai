@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
@@ -11,12 +11,44 @@ from app.models.sale import Sale
 from app.schemas.sale import SaleInput
 
 
-def list_sales(db: Session, page: int = 1, page_size: int = 20):
-    statement = select(Sale).options(joinedload(Sale.customer), joinedload(Sale.car))
-    total = db.scalar(select(func.count()).select_from(Sale)) or 0
+def list_sales(
+    db: Session,
+    query: str = "",
+    from_date: date | None = None,
+    to_date: date | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+    page: int = 1,
+    page_size: int = 20,
+):
+    base_stmt = select(Sale)
+    if query:
+        pattern = f"%{query.strip()}%"
+        base_stmt = (
+            base_stmt.join(Sale.car)
+            .join(Sale.customer)
+            .where(
+                or_(
+                    Car.name.ilike(pattern),
+                    Customer.full_name.ilike(pattern),
+                    Customer.phone.ilike(pattern),
+                )
+            )
+        )
+    if from_date is not None:
+        base_stmt = base_stmt.where(Sale.sold_on >= from_date)
+    if to_date is not None:
+        base_stmt = base_stmt.where(Sale.sold_on <= to_date)
+    if min_price is not None:
+        base_stmt = base_stmt.where(Sale.sale_price >= min_price)
+    if max_price is not None:
+        base_stmt = base_stmt.where(Sale.sale_price <= max_price)
+
+    total = db.scalar(select(func.count()).select_from(base_stmt.subquery())) or 0
     sales = list(
         db.scalars(
-            statement.order_by(Sale.sold_on.desc(), Sale.id.desc())
+            base_stmt.options(joinedload(Sale.customer), joinedload(Sale.car))
+            .order_by(Sale.sold_on.desc(), Sale.id.desc())
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
@@ -64,7 +96,10 @@ def create_sale(db: Session, data: SaleInput) -> Sale:
         return sale
     except IntegrityError as error:
         db.rollback()
-        raise ValueError("Xe này đã có giao dịch bán được ghi nhận.") from error
+        existing_sale = db.scalar(select(Sale.id).where(Sale.car_id == car.id))
+        if existing_sale is not None:
+            raise ValueError("Xe này đã có giao dịch bán được ghi nhận.") from error
+        raise ValueError("Không thể lưu giao dịch do dữ liệu liên quan không hợp lệ.") from error
 
 
 def gross_profit(sale: Sale) -> Decimal:

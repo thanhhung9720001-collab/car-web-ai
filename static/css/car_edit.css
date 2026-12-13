@@ -7,8 +7,8 @@ body.edit-page {
   margin: 0;
   padding: 48px 18px;
   background: linear-gradient(145deg, #eef4ff 0%, #f8fafc 55%, #f1f5f9 100%);
-  color: #172033;
-  font-family: Arial, sans-serif;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 .edit-card {
@@ -23,8 +23,9 @@ body.edit-page {
 
 .edit-card h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  letter-spacing: -0.03em;
+  color: var(--text-heading);
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  letter-spacing: -0.035em;
 }
 
 .car-summary {
@@ -41,9 +42,9 @@ body.edit-page {
 .edit-form label {
   display: grid;
   gap: 8px;
-  color: #334155;
-  font-size: 0.92rem;
-  font-weight: 600;
+  color: #344256;
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
 .edit-form input,

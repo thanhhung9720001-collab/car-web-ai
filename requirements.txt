@@ -9,6 +9,7 @@ seaborn
 joblib
 sqlalchemy
 fastapi[standard]
+python-dotenv
 python-multipart
 jinja2
 psycopg2-binary
@@ -17,3 +18,5 @@ pathlib
 pwdlib[argon2]
 PyJWT
 google-genai
+pytest
+httpx

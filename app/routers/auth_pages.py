@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 from fastapi import APIRouter, Request, Form, Depends, BackgroundTasks
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
@@ -43,13 +44,17 @@ def submit_register(
     password: str = Form(...),
     db: Session = Depends(get_db),
 ):
+    cleaned_email = email.strip()
     try:
-        data = UserCreate(email=email.strip(), password=password)
+        data = UserCreate(email=cleaned_email, password=password)
     except ValidationError:
         return templates.TemplateResponse(
             request=request,
             name="register.html",
-            context={"error": "Email phải đúng định dạng và mật khẩu phải có từ 8 đến 128 ký tự."},
+            context={
+                "error": "Email phải đúng định dạng và mật khẩu phải có từ 8 đến 128 ký tự.",
+                "email": cleaned_email,
+            },
             status_code=422,
         )
 
@@ -57,7 +62,7 @@ def submit_register(
         return templates.TemplateResponse(
             request=request,
             name="register.html",
-            context={"error": "Email đã được đăng ký."},
+            context={"error": "Email đã được đăng ký.", "email": cleaned_email},
             status_code=409,
         )
 
@@ -72,20 +77,32 @@ def submit_login(
     password: str = Form(...),
     db: Session = Depends(get_db),
 ):
-    user = user_service.authenticate(db, email, password)
+    cleaned_email = email.strip()
+    user = user_service.authenticate(db, cleaned_email, password)
 
     if user is None:
         return templates.TemplateResponse(
             request=request,
             name="login.html",
-            context={"request": request, "error": "Email hoặc mật khẩu không đúng."},
+            context={
+                "error": "Email hoặc mật khẩu không đúng.",
+                "email": cleaned_email,
+            },
+            status_code=401,
         )
 
     token = create_access_token(user.id)
     # Sau POST /login, mã 303 đưa trình duyệt sang GET /.
     response = RedirectResponse(url="/", status_code=303)
     # Trình duyệt lưu JWT và gửi lại qua cookie khi tải trang.
-    response.set_cookie("access_token", token, httponly=True)
+    response.set_cookie(
+        "access_token",
+        token,
+        httponly=True,
+        secure=os.getenv("COOKIE_SECURE", "false").lower() == "true",
+        samesite="lax",
+        max_age=30 * 60,
+    )
     return response
 
 # Route hiển thị trang điều hướng, yêu cầu người dùng đã đăng nhập
@@ -123,6 +140,7 @@ def forgot_password_page(request: Request):
 # Route xử lý POST /forgot-password từ form quên mật khẩu
 @router.post("/forgot-password")
 def submit_forgot_password(
+    request: Request,
     background_tasks: BackgroundTasks,
     email: str = Form(...),
     db: Session = Depends(get_db)
@@ -133,7 +151,8 @@ def submit_forgot_password(
         user.reset_token_hash = sha256(reset_token.encode()).hexdigest()
         user.reset_token_expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)
         db.commit()
-        reset_url = f"http://127.0.0.1:8000/reset-password?token={reset_token}"
+        base_url = os.getenv("APP_BASE_URL", str(request.base_url).rstrip("/"))
+        reset_url = f"{base_url}/reset-password?token={reset_token}"
         background_tasks.add_task(send_reset_email, email.strip(), reset_url)
     return {"message": "Đã tiếp nhận yêu cầu quên mật khẩu."}
 

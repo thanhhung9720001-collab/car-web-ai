@@ -7,6 +7,9 @@ body {
   display: grid;
   place-items: center;
   padding: 1rem;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 .home {
@@ -29,7 +32,9 @@ body {
 
 .home-header h1 {
   margin: 0;
+  color: var(--text-heading);
   font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: -0.035em;
 }
 
 .home-header button {
